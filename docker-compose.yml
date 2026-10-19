@@ -1,0 +1,53 @@
+name: dashtera-example-prometheus-logistics
+
+services:
+  # Prometheus with the recorded A2D2 drive. On first start every data/openmetrics/*.om.gz file is
+  # imported once into the data volume; a marker file per file name prevents re-imports.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - prometheus-data:/prometheus
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./data/openmetrics:/import:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+    command:
+      - |
+        for f in /import/*.om.gz; do
+          marker=/prometheus/.loaded-$$(basename "$$f" .om.gz)
+          if [ ! -f "$$marker" ]; then
+            gunzip -c "$$f" > /tmp/import.om &&
+            promtool tsdb create-blocks-from openmetrics /tmp/import.om /prometheus &&
+            rm /tmp/import.om &&
+            touch "$$marker" || exit 1
+          fi
+        done
+
+        exec /bin/prometheus \
+          --config.file=/etc/prometheus/prometheus.yml \
+          --storage.tsdb.path=/prometheus \
+          --storage.tsdb.retention.time=20y
+
+  # Dashtera gateway: connects out to Dashtera and starts the Prometheus connector as a local container
+  # on this compose network, where it reaches Prometheus at http://prometheus:9090.
+  gateway:
+    image: dashtera/gateway:latest
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      RUNTIME_NETWORK_MODE: dashtera-example-prometheus-logistics
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./gateway/config:/app/config
+
+volumes:
+  prometheus-data:
+
+networks:
+  default:
+    name: dashtera-example-prometheus-logistics

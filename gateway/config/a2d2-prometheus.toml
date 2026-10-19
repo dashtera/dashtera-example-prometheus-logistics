@@ -1,0 +1,7 @@
+id = "b527732c-250e-4da3-8b90-b28593a0fdc6"
+name = "A2D2 drive (Prometheus)"
+type = "prometheus"
+
+[connection]
+host = "http://prometheus:9090"
+auth = ""
