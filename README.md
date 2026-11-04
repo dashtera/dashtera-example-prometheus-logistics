@@ -8,7 +8,7 @@ acceleration, yaw rate and GPS.
 https://github.com/user-attachments/assets/45e3d2c0-68f2-4b12-8369-5bf16538beb4
 
 This repository runs Prometheus with the data on your own machine with Docker Compose, and connects it to
-[Dashtera](https://dashtera.com/) through the Dashtera gateway. Then build your own dashboard from it. Below is the
+[Dashtera](https://dashtera.com/) through the Dashtera gateway. Then build your own dashboard from it. Above is the
 one we built.
 
 ## Requirements
